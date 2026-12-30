@@ -1,0 +1,881 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>
+      Physics Shaped by Loss: Learning and Using Physical Representations Under Flow Matching and Noise
+      Prediction
+    </title>
+    <meta
+      name="description"
+      content="How the training objective shapes what video generators learn about motion and how they use it to predict what happens next."
+    />
+    <meta name="theme-color" content="#30223f" />
+    <link rel="canonical" href="https://aaronshahh.github.io/physics-shaped-by-loss/" />
+    <meta
+      name="citation_title"
+      content="Physics Shaped by Loss: Learning and Using Physical Representations Under Flow Matching and Noise Prediction"
+    />
+    <meta name="citation_author" content="Aaron Shah" />
+    <meta name="citation_author" content="Asad Khan" />
+    <meta name="citation_author" content="Rohan Kanti" />
+    <meta name="citation_author" content="Anoop Rehman" />
+    <meta name="citation_author" content="Arpan Bhattacharya" />
+    <meta name="citation_author" content="Mahbod Sabbaghi" />
+    <meta name="citation_publication_date" content="2026/12/30" />
+    <meta name="citation_pdf_url" content="https://www.alphaxiv.org/abs/2612.physics-shaped-by-loss.pdf" />
+    <meta
+      property="og:title"
+      content="Physics Shaped by Loss: Learning and Using Physical Representations Under Flow Matching and Noise Prediction"
+    />
+    <meta
+      property="og:description"
+      content="How the training objective shapes what video generators learn about motion and how they use it to predict what happens next."
+    />
+    <meta property="og:type" content="article" />
+    <meta property="og:url" content="https://aaronshahh.github.io/physics-shaped-by-loss/" />
+    <meta
+      property="og:image"
+      content="https://aaronshahh.github.io/physics-shaped-by-loss/assets/preview.png"
+    />
+    <meta property="og:image:alt" content="Physics Shaped by Loss. Paper title, authors and affiliations." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href="assets/fonts/source-serif-4.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="assets/fonts/source-sans-3.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="styles.css" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "ScholarlyArticle",
+        "name": "Physics Shaped by Loss: Learning and Using Physical Representations Under Flow Matching and Noise Prediction",
+        "headline": "Physics Shaped by Loss: Learning and Using Physical Representations Under Flow Matching and Noise Prediction",
+        "url": "https://www.alphaxiv.org/abs/2612.physics-shaped-by-loss",
+        "datePublished": "2026-12-30",
+        "author": [
+          { "@type": "Person", "name": "Aaron Shah" },
+          { "@type": "Person", "name": "Asad Khan" },
+          { "@type": "Person", "name": "Rohan Kanti" },
+          { "@type": "Person", "name": "Anoop Rehman" },
+          { "@type": "Person", "name": "Arpan Bhattacharya" },
+          { "@type": "Person", "name": "Mahbod Sabbaghi" }
+        ],
+        "publisher": { "@type": "Organization", "name": "alphaXiv" },
+        "encoding": {
+          "@type": "MediaObject",
+          "encodingFormat": "application/pdf",
+          "contentUrl": "https://www.alphaxiv.org/abs/2612.physics-shaped-by-loss.pdf"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <header class="paper-banner">
+      <svg
+        class="banner-traces"
+        viewBox="0 0 1440 340"
+        preserveAspectRatio="xMidYMid slice"
+        aria-hidden="true"
+        focusable="false"
+      >
+        <g fill="none" stroke="currentColor" stroke-width="1.25">
+          <path d="M-90 278 Q35 264 86 164 T246 -20" />
+          <path d="M-75 304 Q70 291 122 189 T268 -16" />
+          <path d="M1212 359 Q1280 223 1400 184 T1530 51" />
+          <path d="M1254 364 Q1320 251 1432 210 T1554 86" />
+        </g>
+        <g fill="currentColor">
+          <circle cx="86" cy="164" r="5" />
+          <circle cx="1400" cy="184" r="5" />
+        </g>
+      </svg>
+      <div class="paper-header wrap">
+        <h1>Physics Shaped by Loss</h1>
+        <p class="paper-subtitle">
+          Learning and Using Physical Representations<br class="desktop" />
+          under Flow Matching and Noise Prediction
+        </p>
+        <p class="authors">
+          <span>Aaron Shah<sup>1,2</sup>,</span> <span>Asad Khan<sup>3,2</sup>,</span>
+          <span>Rohan Kanti<sup>1,2</sup>,</span><br class="desktop" /><span
+            >Anoop Rehman<sup>3,2</sup>,</span
+          >
+          <span>Arpan Bhattacharya<sup>2</sup>,</span> <span>Mahbod Sabbaghi<sup>4,2</sup></span>
+        </p>
+        <p class="affiliations">
+          <span><sup>1</sup> McGill University</span> &nbsp;
+          <span><sup>2</sup> The Intelligent Search Company (TISC)</span><br /><span
+            ><sup>3</sup> University of Toronto</span
+          >
+          &nbsp; <span><sup>4</sup> University of Waterloo</span>
+        </p>
+      </div>
+    </header>
+    <nav aria-label="Paper links">
+      <a href="https://www.alphaxiv.org/pdf/2612.physics-shaped-by-loss">Paper (PDF)</a>
+      <a href="https://www.alphaxiv.org/abs/2612.physics-shaped-by-loss">alphaXiv</a>
+      <a href="#cite">Cite</a>
+      <a href="#data">Code and data</a>
+    </nav>
+    <main>
+      <p class="lead">
+        A ball reaches the same spot from opposite directions in two videos. What does a video generator
+        remember about each path, and how does it use that information to predict what happens next?
+      </p>
+      <p>
+        We trained video generators to predict sixteen frames from five observations. Across 21 matched pairs,
+        we recovered past positions, current motion, and future trajectories more accurately from models
+        trained with <strong>linear flow matching</strong> than from those trained with
+        <strong>noise-prediction diffusion</strong>.
+      </p>
+      <figure id="findings">
+        <div class="panel-top">
+          <h3>Reduction in readout error</h3>
+          <label class="select-label"
+            ><span class="sr-only">Model and setting</span
+            ><select id="rep-context">
+              <option value="anchor">2D · 9.9M transformer</option>
+              <option value="rigid3d">3D · 9.9M transformer</option>
+              <option value="scale156">2D · 156M transformer</option>
+              <option value="unet">2D · 9.5M U-Net</option>
+              <option value="recipe_cosine_low">2D · cosine schedule, lower rate</option>
+              <option value="recipe_cosine_high">2D · cosine schedule, higher rate</option>
+            </select></label
+          >
+        </div>
+        <picture id="readout"
+          ><source media="(max-width:560px)" srcset="assets/plots/readout-anchor-small.png" />
+          <img
+            src="assets/plots/readout-anchor-wide.png"
+            alt="Flow matching reduces error for all five measures of object position, motion, and history."
+        /></picture>
+        <figcaption>
+          Mean error reduction with flow matching relative to noise prediction after 80k updates. Lines show
+          the range across training seeds. <a href="assets/history.png">See the history experiment</a>.
+        </figcaption>
+      </figure>
+      <section id="loss-lab">
+        <h2>Why the training objective matters</h2>
+        <p>
+          When a frame is almost entirely noise, a model can predict that noise accurately while placing the
+          ball far from its true position. Flow matching penalizes the same misplaced ball more heavily. The
+          difference grows as the input gets noisier.
+        </p>
+        <figure class="loss-lab" aria-label="Interactive figure explaining the target and loss weighting">
+          <div class="lab-tabs" role="tablist" aria-label="Explore the training objective">
+            <button
+              id="tab-targets"
+              role="tab"
+              aria-controls="panel-targets"
+              aria-selected="true"
+              tabindex="0"
+            >
+              Targets</button
+            ><button
+              id="tab-penalty"
+              role="tab"
+              aria-controls="panel-penalty"
+              aria-selected="false"
+              tabindex="-1"
+            >
+              Compare losses</button
+            ><button
+              id="tab-evidence"
+              role="tab"
+              aria-controls="panel-evidence"
+              aria-selected="false"
+              tabindex="-1"
+            >
+              Training results
+            </button>
+          </div>
+          <div id="panel-targets" class="lab-body" role="tabpanel" aria-labelledby="tab-targets">
+            <div class="lab-intro">
+              <h3>What does the network predict?</h3>
+              <p>
+                Both objectives mix a clean video with random noise. They ask for different predictions from
+                that noisy input.
+              </p>
+            </div>
+            <div class="target-pair">
+              <article class="target-example noise">
+                <span class="objective noise"><i></i> Noise-prediction diffusion</span>
+                <div class="target-art">
+                  <canvas
+                    id="target-noise"
+                    width="160"
+                    height="100"
+                    role="img"
+                    aria-label="Illustrative Gaussian noise prediction target"
+                  ></canvas>
+                </div>
+                <p>Predict the noise added to the video.</p>
+              </article>
+              <article class="target-example flow">
+                <span class="objective flow"><i></i> Linear flow matching</span>
+                <div class="target-art target-difference">
+                  <canvas
+                    id="target-flow-noise"
+                    width="160"
+                    height="100"
+                    role="img"
+                    aria-label="Noise endpoint"
+                  ></canvas
+                  ><span aria-hidden="true">−</span
+                  ><canvas
+                    id="target-scene"
+                    width="160"
+                    height="100"
+                    role="img"
+                    aria-label="Clean scene endpoint"
+                  ></canvas>
+                </div>
+                <p>Predict the difference between noise and the clean video.</p>
+              </article>
+            </div>
+            <div class="lab-bottom">
+              <p>
+                In flow matching, this difference describes how pixel values change as we add noise. During
+                generation the model follows that change in reverse.
+              </p>
+              <button class="button next-step" data-next="penalty">Compare the losses →</button>
+            </div>
+          </div>
+          <div id="panel-penalty" class="lab-body" role="tabpanel" aria-labelledby="tab-penalty" hidden>
+            <div class="lab-intro">
+              <h3>Vary the noise while keeping the scene error fixed</h3>
+              <p>
+                Both predictions imply the same misplaced ball. Increase the input noise to see how strongly
+                each objective penalizes that error.
+              </p>
+            </div>
+            <div class="diagnostic-grid">
+              <div class="scene-diagnostic">
+                <div class="error-scene">
+                  <svg
+                    viewBox="0 0 360 150"
+                    role="img"
+                    aria-label="The same fixed reconstruction error: a ball displaced from its correct position"
+                  >
+                    <path d="M20 112H340" stroke="#deded8" />
+                    <circle
+                      cx="111"
+                      cy="70"
+                      r="22"
+                      fill="none"
+                      stroke="#6e7480"
+                      stroke-dasharray="5 4"
+                      stroke-width="2"
+                    />
+                    <path d="M148 70h55m-8-6 8 6-8 6" fill="none" stroke="#6e7480" stroke-width="1.5" />
+                    <circle cx="243" cy="70" r="22" fill="#0072b2" />
+                    <text x="111" y="138" text-anchor="middle">Correct</text>
+                    <text x="243" y="138" text-anchor="middle">Reconstructed</text>
+                  </svg>
+                </div>
+                <span class="fixed-error">Squared reconstruction error = <b>1 unit</b></span>
+                <div class="noise-control">
+                  <canvas
+                    id="noisy-input"
+                    width="128"
+                    height="80"
+                    role="img"
+                    aria-label="Illustrative scene mixed with noise at the selected level"
+                  ></canvas>
+                  <div>
+                    <div class="control-title">
+                      <label for="noise-level">Input noise</label
+                      ><output id="noise-value" for="noise-level">t = 0.80</output>
+                    </div>
+                    <input id="noise-level" type="range" min="35" max="95" value="80" step="1" />
+                    <div class="range-ends"><span>Less</span><span>More</span></div>
+                  </div>
+                </div>
+                <div class="noise-presets" aria-label="Noise presets">
+                  <button data-noise="35">Low noise</button
+                  ><button data-noise="80" aria-pressed="true">High noise</button
+                  ><button data-noise="95">Nearly pure noise</button
+                  ><button id="play-noise" class="play-button" aria-label="Animate increasing input noise">
+                    Play <span aria-hidden="true">▷</span>
+                  </button>
+                </div>
+              </div>
+              <div class="penalty-readout">
+                <span class="mini-label">Loss per unit clean-scene error</span>
+                <div class="loss-row">
+                  <span class="objective noise"><i></i> Noise prediction</span>
+                  <div class="loss-number">
+                    <output id="loss-noise">0.063</output>
+                  </div>
+                  <div class="loss-track"><div id="loss-noise-bar" class="noise-fill"></div></div>
+                  <span class="target-error" id="error-noise"></span>
+                </div>
+                <div class="loss-row">
+                  <span class="objective flow"><i></i> Linear flow matching</span>
+                  <div class="loss-number">
+                    <output id="loss-flow">1.563</output>
+                  </div>
+                  <div class="loss-track"><div id="loss-flow-bar" class="flow-fill"></div></div>
+                  <span class="target-error" id="error-flow"></span>
+                </div>
+                <p class="scale-note">Both bars use the same scale, from 0 to 9 units.</p>
+              </div>
+            </div>
+            <div class="lab-insight" aria-live="polite">
+              <p id="loss-explanation">
+                For this same scene error, flow matching’s loss is 25 times larger at this noise level.
+              </p>
+            </div>
+            <div class="lab-bottom">
+              <button class="button next-step" data-next="evidence">See the training results →</button>
+            </div>
+            <details>
+              <summary>How the loss is calculated</summary>
+              <p>
+                For the same squared reconstruction error E, noise prediction incurs (1 − t)²E / t² and linear
+                flow matching incurs E / t². Here t is the noise fraction in a linear mixture of signal and
+                noise. The illustration fixes E at one.
+              </p>
+            </details>
+          </div>
+          <div id="panel-evidence" class="lab-body" role="tabpanel" aria-labelledby="tab-evidence" hidden>
+            <div class="lab-intro">
+              <h3>Changing the ingredients during training</h3>
+              <p>
+                We retrained matched models while changing the target, the effective reconstruction weighting,
+                or both. Select a recipe to see what happened.
+              </p>
+            </div>
+            <div class="recipe-buttons" role="group" aria-label="Training recipe">
+              <button data-recipe="0" aria-pressed="false">Noise prediction</button
+              ><button data-recipe="1" aria-pressed="false">Change target</button
+              ><button data-recipe="2" aria-pressed="false">Change weighting</button
+              ><button data-recipe="3" aria-pressed="true">Change both</button>
+            </div>
+            <div class="recipe-description" id="recipe-description" aria-live="polite"></div>
+            <div class="panel-top compact">
+              <span class="mini-label">Readout error · lower is better</span
+              ><label class="select-label"
+                >Quantity<select id="ingredient-metric">
+                  <option value="future_position">Future position</option>
+                  <option value="future_velocity">Future velocity</option>
+                  <option value="history">Scene history</option>
+                </select></label
+              >
+            </div>
+            <picture id="ingredients"
+              ><source media="(max-width:560px)" srcset="assets/plots/training-future_position-3-small.png" />
+              <img
+                src="assets/plots/training-future_position-3-wide.png"
+                alt="Average error by training objective. Blue indicates linear flow matching and purple marks the selected recipe."
+            /></picture>
+            <p class="figure-note">
+              Mean error across three training seeds in 3D. The first four models share the same input
+              scaling.
+            </p>
+          </div>
+        </figure>
+      </section>
+      <section id="motion">
+        <h2>How remembered motion shapes the video</h2>
+        <p>
+          We reversed the objects’ motion in the first four frames while keeping the fifth frame identical.
+          After 80k updates, changing the prediction target alone reproduced 16.9% of the simulated change in
+          motion. Pairing that target with flow matching’s loss weighting raised the response to 97.6%.
+        </p>
+
+        <figure id="comparison">
+          <div class="lab-tabs" role="tablist" aria-label="Explore generated trajectories">
+            <button id="view-motion" role="tab" aria-controls="show-motion" aria-selected="true" tabindex="0">
+              Motion</button
+            ><button
+              id="view-training"
+              role="tab"
+              aria-controls="show-training"
+              aria-selected="false"
+              tabindex="-1"
+            >
+              Training</button
+            ><button id="view-use" role="tab" aria-controls="show-use" aria-selected="false" tabindex="-1">
+              Transfer</button
+            ><button
+              id="view-models"
+              role="tab"
+              aria-controls="show-models"
+              aria-selected="false"
+              tabindex="-1"
+            >
+              Architectures</button
+            ><button
+              id="view-attention"
+              role="tab"
+              aria-controls="show-attention"
+              aria-selected="false"
+              tabindex="-1"
+            >
+              Attention
+            </button>
+          </div>
+          <div class="lab-body" role="tabpanel" id="show-motion" aria-labelledby="view-motion">
+            <div class="motion-layout">
+              <div class="motion-schematic">
+                <h3>Two histories</h3>
+                <svg
+                  viewBox="0 0 302 205"
+                  role="img"
+                  aria-label="One object moves right in the upper sequence and left in the lower sequence. The two histories end in the same place. Dashed arrows show the two expected continuations."
+                >
+                  <defs>
+                    <marker
+                      id="arrow-tip"
+                      viewBox="0 0 10 10"
+                      refX="9"
+                      refY="5"
+                      markerWidth="6"
+                      markerHeight="6"
+                      orient="auto-start-reverse"
+                    >
+                      <path d="M0 0L10 5L0 10Z" fill="#553064" />
+                    </marker>
+                    <g id="path-row">
+                      <path d="M10 0H292" stroke="#ded9e1" />
+                      <g fill="#662e7d">
+                        <circle cx="35" r="8" opacity=".2" />
+                        <circle cx="64" r="8" opacity=".4" />
+                        <circle cx="93" r="8" opacity=".6" />
+                        <circle cx="122" r="8" opacity=".8" />
+                        <circle cx="151" r="9" />
+                      </g>
+                      <path
+                        d="M166 0H272"
+                        stroke="#553064"
+                        stroke-width="2"
+                        stroke-dasharray="6 4"
+                        marker-end="url(#arrow-tip)"
+                      />
+                    </g>
+                  </defs>
+                  <rect x="135" y="31" width="32" height="146" rx="4" fill="#f2edf6" />
+                  <path d="M151 30V176" stroke="#9660ac" stroke-dasharray="3 4" />
+                  <use href="#path-row" transform="translate(0 64)" />
+                  <use href="#path-row" transform="translate(302 144) scale(-1 1)" />
+                  <g fill="#403046" font-size="13">
+                    <text x="151" y="18" text-anchor="middle">Same final position</text>
+                    <text x="12" y="44">Moving right</text>
+                    <text x="290" y="124" text-anchor="end">Moving left</text>
+                  </g>
+                  <g font-size="12" fill="#555">
+                    <circle cx="14" cy="195" r="4" fill="#662e7d" />
+                    <text x="24" y="199">Observed</text>
+                    <path
+                      d="M118 195H147"
+                      stroke="#553064"
+                      stroke-width="1.7"
+                      stroke-dasharray="4 3"
+                      marker-end="url(#arrow-tip)"
+                    />
+                    <text x="156" y="199">Expected motion</text>
+                  </g>
+                </svg>
+                <p class="mini-label">Schematic of one object. Each row shows its five observed positions.</p>
+              </div>
+              <div class="response-panel">
+                <div class="panel-top">
+                  <label class="select-label"
+                    >Measure<select id="response-metric">
+                      <option value="video">Generated motion</option>
+                      <option value="hidden">First readout</option>
+                      <option value="rgb">Video pixels</option>
+                    </select></label
+                  >
+                  <div>
+                    <span class="mini-label">Training updates</span>
+                    <div class="segmented" role="group" aria-label="Training updates">
+                      <button data-stage="40k" aria-pressed="false">40k</button
+                      ><button data-stage="80k" aria-pressed="true">80k</button>
+                    </div>
+                  </div>
+                </div>
+                <picture id="reversal"
+                  ><source media="(max-width:560px)" srcset="assets/plots/motion-video-80k-small.png" />
+                  <img
+                    src="assets/plots/motion-video-80k-wide.png"
+                    alt="Response to reversing motion under five training recipes. The target and weighting together produce a larger response than changing either alone."
+                /></picture>
+                <p class="mini-label" id="response-description" aria-live="polite"></p>
+              </div>
+            </div>
+            <p class="figure-note">
+              A response of 100% matches the simulated change along the direction of motion. We tested 128
+              pairs of scenes across six training seeds.
+              <a href="assets/motion-experiment.png">See the paper figure</a>.
+            </p>
+          </div>
+          <div class="lab-body" role="tabpanel" id="show-training" aria-labelledby="view-training" hidden>
+            <div class="panel-top">
+              <h3>Trajectory error during training</h3>
+              <div class="segmented" role="group" aria-label="Change budget">
+                <button data-budget="position" aria-pressed="true">Position (m)</button
+                ><button data-budget="velocity" aria-pressed="false">Velocity (m/s)</button>
+              </div>
+            </div>
+            <picture id="budgets"
+              ><source media="(max-width:560px)" srcset="assets/plots/budget-position-small.png" />
+              <img
+                src="assets/plots/budget-position-wide.png"
+                alt="Flow matching has lower error at both transformer sizes and all three checkpoints."
+            /></picture>
+            <p class="figure-note">
+              Lower error is better. Position and velocity errors fell at each checkpoint in all nine
+              flow-matching runs and in one of nine noise-prediction runs.
+            </p>
+          </div>
+          <div class="lab-body" role="tabpanel" id="show-use" aria-labelledby="view-use" hidden>
+            <div class="panel-top">
+              <h3>Transferring the later prediction</h3>
+              <div class="segmented" role="group" aria-label="Change transfer">
+                <button data-transfer="flow" aria-pressed="true">Flow matching</button
+                ><button data-transfer="noise" aria-pressed="false">Noise prediction</button>
+              </div>
+            </div>
+            <picture id="transfers"
+              ><source media="(max-width:560px)" srcset="assets/plots/transfer-flow-small.png" />
+              <img
+                src="assets/plots/transfer-flow-wide.png"
+                alt="Change in position and velocity error when the earlier model receives the later model’s contribution from position and history."
+            /></picture>
+            <p class="figure-note">
+              At every sampling step, we transferred the part of the prediction that depends on position and
+              scene history from the 80k model to the 40k model. Negative values mean the earlier model
+              improved.
+            </p>
+          </div>
+          <div class="lab-body" role="tabpanel" id="show-models" aria-labelledby="view-models" hidden>
+            <div class="panel-top">
+              <h3>Swapping representations and decoders</h3>
+              <div class="segmented" role="group" aria-label="Change decoder">
+                <button data-decoder="position" aria-pressed="true">Position (m)</button
+                ><button data-decoder="velocity" aria-pressed="false">Velocity (m/s)</button>
+              </div>
+            </div>
+            <picture id="decoders"
+              ><source media="(max-width:560px)" srcset="assets/plots/decoder-position-small.png" />
+              <img
+                src="assets/plots/decoder-position-wide.png"
+                alt="Later features improve the transformer with its earlier decoder. Later decoding improves the U-Net with its earlier features."
+            /></picture>
+            <p class="figure-note">
+              Each row pairs features and a decoder from two stages of training. Underlined values show which
+              single change reduced error more in each architecture. Both models performed best with the full
+              80k checkpoint.
+            </p>
+          </div>
+          <div class="lab-body" role="tabpanel" id="show-attention" aria-labelledby="view-attention" hidden>
+            <h3>Shift toward the opposite trajectory</h3>
+            <picture id="heads"
+              ><source media="(max-width:560px)" srcset="assets/plots/attention-small.png" />
+              <img
+                src="assets/plots/attention-wide.png"
+                alt="A single attention head shifts generated motion toward the other trajectory by 11.8% of the simulated difference on average."
+            /></picture>
+            <p class="figure-note">
+              We exchanged a single attention head’s message between two histories that ended in the same
+              frame. Points show means and lines span six seeds. The first three rows use flow matching.
+            </p>
+          </div>
+        </figure>
+        <p>
+          Flow matching generated more accurate trajectories at both transformer sizes and every checkpoint.
+          The source of the improvement with training differed by architecture. In the flow-matching
+          transformer, better representations accounted for most of the gain in trajectory accuracy. In the
+          U-Net, the larger gain came from learning to decode those features more effectively.
+        </p>
+        <p>
+          In the transformer, swapping a single attention head’s message between opposite histories steered
+          the generated motion toward the other trajectory in all six runs.
+        </p>
+      </section>
+    </main>
+    <footer>
+      <section id="data">
+        <h2>Code and data</h2>
+        <p>
+          <strong>Coming soon.</strong> To reproduce the experiments,
+          <a
+            href="mailto:aaron.shah436@gmail.com?subject=Physics%20Shaped%20by%20Loss%20%E2%80%94%20reproduction%20request"
+            >contact the authors</a
+          >.
+        </p>
+      </section>
+      <section id="cite">
+        <h2>Citation</h2>
+        <p>
+          Aaron Shah, Asad Khan, Rohan Kanti, Anoop Rehman, Arpan Bhattacharya, and Mahbod Sabbaghi.
+          <a href="https://www.alphaxiv.org/abs/2612.physics-shaped-by-loss"
+            >Physics Shaped by Loss: Learning and Using Physical Representations Under Flow Matching and Noise
+            Prediction.</a
+          >
+          alphaXiv, 2026.
+        </p>
+        <details>
+          <summary>BibTeX</summary>
+          <pre id="citation">
+@misc{2612.physics-shaped-by-loss,
+  title={Physics Shaped by Loss: Learning and Using Physical Representations Under Flow Matching and Noise Prediction},
+  author={Aaron Shah and Asad Khan and Rohan Kanti and Anoop Rehman and Arpan Bhattacharya and Mahbod Sabbaghi},
+  year={2026},
+  publisher={alphaXiv},
+  url={https://www.alphaxiv.org/abs/2612.physics-shaped-by-loss}
+}</pre
+          >
+          <button class="button" id="copy-citation">Copy BibTeX</button> &nbsp;
+          <a href="assets/citation.bib" download>Download .bib</a>
+        </details>
+      </section>
+    </footer>
+    <script>
+      (() => {
+        "use strict";
+        const $ = (id) => document.getElementById(id);
+        const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+        // Only presentation graphics and illustrative calculations run on this page.
+        function display(id, view) {
+          const picture = $(id);
+          picture.querySelector("source").srcset = "assets/plots/" + view + "-small.png";
+          picture.querySelector("img").src = "assets/plots/" + view + "-wide.png";
+        }
+        $("rep-context").addEventListener("change", (e) => display("readout", "readout-" + e.target.value));
+        function tabs(container) {
+          const items = Array.from(document.querySelectorAll(container + ' [role="tab"]'));
+          function select(active, focus) {
+            stopAnimation();
+            for (const tab of items) {
+              const selected = tab === active;
+              tab.tabIndex = selected ? 0 : -1;
+              tab.setAttribute("aria-selected", String(selected));
+              $(tab.getAttribute("aria-controls")).hidden = !selected;
+            }
+            if (focus) active.focus({ preventScroll: true });
+          }
+          items.forEach((tab, i) => {
+            tab.addEventListener("click", () => select(tab, false));
+            tab.addEventListener("keydown", (e) => {
+              const next = {
+                ArrowRight: (i + 1) % items.length,
+                ArrowLeft: (i + items.length - 1) % items.length,
+                Home: 0,
+                End: items.length - 1,
+              }[e.key];
+              if (next !== undefined) {
+                e.preventDefault();
+                select(items[next], true);
+              }
+            });
+          });
+          return select;
+        }
+        const lab = tabs("#loss-lab");
+        tabs("#comparison");
+        document.querySelectorAll("[data-next]").forEach(
+          (b) =>
+            (b.onclick = () => {
+              lab($("tab-" + b.dataset.next), true);
+              document
+                .querySelector(".loss-lab")
+                .scrollIntoView({ block: "start", behavior: reducedMotion.matches ? "instant" : "smooth" });
+            }),
+        );
+        function choices(name, action) {
+          const items = document.querySelectorAll("[data-" + name + "]");
+          for (const button of items)
+            button.onclick = () => {
+              items.forEach((b) => b.setAttribute("aria-pressed", String(b === button)));
+              action(button.dataset[name]);
+            };
+        }
+        let stage = "80k",
+          recipe = "3";
+        function motion() {
+          const metric = $("response-metric").value;
+          display("reversal", "motion-" + metric + "-" + stage);
+          $("response-description").textContent =
+            {
+              video: "Tracking the objects in the generated video",
+              hidden: "Reading future positions before the first sampling update",
+              rgb: "Comparing pixels directly with the simulation",
+            }[metric] +
+            " at " +
+            stage +
+            " updates.";
+        }
+        function ingredients() {
+          display("ingredients", "training-" + $("ingredient-metric").value + "-" + recipe);
+          $("recipe-description").textContent = [
+            "Predict noise with the original weighting.",
+            "Predict transport while keeping the original weighting.",
+            "Apply flow matching’s weighting while predicting noise.",
+            "Combine the transport target with flow matching’s weighting.",
+          ][recipe];
+        }
+        choices("stage", (v) => {
+          stage = v;
+          motion();
+        });
+        choices("recipe", (v) => {
+          recipe = v;
+          ingredients();
+        });
+        $("response-metric").onchange = motion;
+        $("ingredient-metric").onchange = ingredients;
+        motion();
+        ingredients();
+        for (const [name, id] of Object.entries({
+          budget: "budgets",
+          decoder: "decoders",
+          transfer: "transfers",
+        })) {
+          choices(name, (v) => display(id, name + "-" + v));
+        }
+        let noiseT = 0.8,
+          animation = 0;
+        const format = (v) => (Math.round((v + Number.EPSILON) * 1000) / 1000).toFixed(3);
+        // Fixed Gaussian realization; changing t changes corruption, not the scene or noise draw.
+        let rng = 731429;
+        const random = () => ((rng = (Math.imul(rng, 1664525) + 1013904223) >>> 0) + 0.5) / 4294967296;
+        const noises = Array.from(
+          { length: 160 * 100 },
+          () => Math.sqrt(-2 * Math.log(random())) * Math.cos(2 * Math.PI * random()),
+        );
+        function paint(id, kind) {
+          const canvas = $(id),
+            ctx = canvas.getContext("2d"),
+            w = canvas.width,
+            h = canvas.height;
+          const pixels = ctx.createImageData(w, h);
+          for (let y = 0; y < h; y++)
+            for (let x = 0; x < w; x++) {
+              const i = y * w + x;
+              const distance = Math.hypot((x / w - 0.42) * 1.6, y / h - 0.49);
+              const mask = Math.min(1, Math.max(0, (0.17 - distance) * h));
+              const scene = -0.8 + 1.6 * mask;
+              let rgb;
+              if (kind === "scene") rgb = [242 - 242 * mask, 243 - 129 * mask, 247 - 69 * mask];
+              else {
+                const v = kind === "noise" ? noises[i] : (1 - noiseT) * scene + noiseT * noises[i];
+                const c = Math.round(255 * Math.max(0, Math.min(1, (v + 2.5) / 5)));
+                rgb = [c, c, c];
+              }
+              pixels.data[i * 4] = rgb[0];
+              pixels.data[i * 4 + 1] = rgb[1];
+              pixels.data[i * 4 + 2] = rgb[2];
+              pixels.data[i * 4 + 3] = 255;
+            }
+          ctx.putImageData(pixels, 0, 0);
+        }
+        function renderPenalty() {
+          // The two closed-form losses in the paper for a unit scene error.
+          const n = { targetRMSE: (1 - noiseT) / noiseT },
+            f = { targetRMSE: 1 / noiseT };
+          n.loss = n.targetRMSE ** 2;
+          f.loss = f.targetRMSE ** 2;
+          $("noise-level").value = String(Math.round(noiseT * 100));
+          $("noise-level").setAttribute(
+            "aria-valuetext",
+            `Linear noise coordinate t equals ${noiseT.toFixed(2)}`,
+          );
+          $("noise-value").textContent = `t = ${noiseT.toFixed(2)}`;
+          $("loss-noise").textContent = format(n.loss);
+          $("loss-flow").textContent = format(f.loss);
+          $("loss-noise-bar").style.width = `${(100 * n.loss) / 9}%`;
+          $("loss-flow-bar").style.width = `${(100 * f.loss) / 9}%`;
+          $("error-noise").textContent = `Target error ${format(n.targetRMSE)} before squaring`;
+          $("error-flow").textContent = `Target error ${format(f.targetRMSE)} before squaring`;
+          const ratio = f.loss / n.loss;
+          const ratioText = ratio >= 10 ? ratio.toFixed(0) : ratio.toFixed(1);
+
+          $("loss-explanation").textContent =
+            `At this noise level, flow matching assigns ${ratioText} times as much loss to the same misplaced ball.`;
+          document
+            .querySelectorAll("[data-noise]")
+            .forEach((b) =>
+              b.setAttribute("aria-pressed", String(Number(b.dataset.noise) === Math.round(noiseT * 100))),
+            );
+          paint("noisy-input", "input");
+        }
+        function stopAnimation() {
+          if (animation) cancelAnimationFrame(animation);
+          animation = 0;
+          $("play-noise").innerHTML = 'Play <span aria-hidden="true">▷</span>';
+          $("play-noise").setAttribute("aria-label", "Animate increasing input noise");
+          document.querySelector(".lab-insight").setAttribute("aria-live", "polite");
+        }
+        $("noise-level").addEventListener("input", (e) => {
+          stopAnimation();
+          noiseT = Number(e.target.value) / 100;
+          renderPenalty();
+        });
+        document.querySelectorAll("[data-noise]").forEach((b) =>
+          b.addEventListener("click", () => {
+            stopAnimation();
+            noiseT = Number(b.dataset.noise) / 100;
+            renderPenalty();
+          }),
+        );
+        $("play-noise").addEventListener("click", () => {
+          if (animation) {
+            stopAnimation();
+            return;
+          }
+          if (reducedMotion.matches) {
+            noiseT = 0.95;
+            renderPenalty();
+            return;
+          }
+          $("play-noise").textContent = "Pause Ⅱ";
+          $("play-noise").setAttribute("aria-label", "Pause noise animation");
+          document.querySelector(".lab-insight").setAttribute("aria-live", "off");
+          const start = performance.now();
+          function tick(now) {
+            const p = Math.min(1, (now - start) / 5500);
+            noiseT = 0.35 + 0.6 * p;
+            renderPenalty();
+            if (p < 1) animation = requestAnimationFrame(tick);
+            else {
+              stopAnimation();
+              renderPenalty();
+            }
+          }
+          animation = requestAnimationFrame(tick);
+        });
+        document.addEventListener("visibilitychange", () => {
+          if (document.hidden) stopAnimation();
+        });
+        reducedMotion.addEventListener("change", () => stopAnimation());
+        paint("target-noise", "noise");
+        paint("target-flow-noise", "noise");
+        paint("target-scene", "scene");
+        renderPenalty();
+
+        lab($("tab-penalty"), false);
+        const copy = $("copy-citation");
+        copy.addEventListener("click", async () => {
+          try {
+            await navigator.clipboard.writeText($("citation").textContent);
+            copy.textContent = "Copied";
+            setTimeout(() => {
+              copy.textContent = "Copy BibTeX";
+            }, 2300);
+          } catch {
+            const range = document.createRange();
+            range.selectNodeContents($("citation"));
+            const selection = window.getSelection();
+            selection.removeAllRanges();
+            selection.addRange(range);
+            copy.textContent = "Selected. Copy to clipboard";
+          }
+        });
+      })();
+    </script>
+  </body>
+</html>

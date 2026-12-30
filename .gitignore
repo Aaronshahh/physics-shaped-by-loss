@@ -1,0 +1,16 @@
+*
+!.gitignore
+!.nojekyll
+!index.html
+!styles.css
+!assets/
+!assets/fonts/
+!assets/fonts/source-*.woff2
+!assets/fonts/source-*-LICENSE.txt
+!assets/history.png
+!assets/motion-experiment.png
+!assets/favicon.svg
+!assets/preview.png
+!assets/citation.bib
+!assets/plots/
+!assets/plots/*.png
