@@ -181,8 +181,22 @@ nav {
   border-bottom: 1px solid #dfdbe1;
 }
 nav a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.38em;
+  white-space: nowrap;
   color: #522467;
   text-decoration: none;
+}
+nav a svg {
+  width: 1.12em;
+  height: 1.12em;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+  stroke-linecap: round;
 }
 nav a:hover {
   text-decoration: underline;
@@ -278,10 +292,15 @@ pre {
     font-size: 17px;
   }
 }
-@media (max-width: 360px) {
+@media (max-width: 429px) {
   nav {
-    font-size: 14px;
-    gap: 5px 10px;
+    display: grid;
+    grid-template-columns: repeat(2, max-content);
+    gap: 0 9vw;
+    padding: 6px 0;
+  }
+  nav a {
+    min-height: 40px;
   }
 }
 figcaption,
